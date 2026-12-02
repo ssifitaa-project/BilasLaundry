@@ -1,0 +1,579 @@
+const WHATSAPP_NUMBER = "6285882623565";
+const OUTLET_ADDRESS =
+  "Jl. Pengadegan Timur Raya No. 8, RT.10/RW.2, Kel. Pengadegan, Kec. Pancoran, Kota Jakarta Selatan, 12270";
+
+const PRICING_DATA = {
+  local: {
+    label: "Khusus Wilayah Pengadegan & Cikoko",
+    shortLabel: "Pengadegan & Cikoko",
+    extraNote: "Tarif Layanan Extra berlaku per 1 kg pakaian untuk wilayah Pengadegan & Cikoko.",
+    kiloan: [
+      { id: "loc-k-cks", name: "Cuci + Kering + Setrika", meta: "Estimasi 3 Hari", price: 6000 },
+      { id: "loc-k-ck", name: "Cuci + Kering", meta: "Reguler", price: 4000 },
+      { id: "loc-k-s", name: "Setrika", meta: "Reguler", price: 4000 },
+    ],
+    extra: [
+      { id: "loc-e-1d", name: "1 Hari Selesai", meta: "Layanan Extra", price: 10000, highlight: false },
+      { id: "loc-e-6h", name: "Express 6 Jam", meta: "Kilat Hari Ini", price: 15000, highlight: true },
+    ],
+    satuan: [
+      { id: "loc-s-bc-s", name: "Badcover Kecil", price: 10000 },
+      { id: "loc-s-bc-m", name: "Badcover Sedang", price: 15000 },
+      { id: "loc-s-bc-l", name: "Badcover Besar", price: 20000 },
+      { id: "loc-s-batik", name: "Baju Batik", price: 10000 },
+      { id: "loc-s-cpendek", name: "Celana Pendek", price: 10000 },
+      { id: "loc-s-cpanjang", name: "Celana Panjang", price: 15000 },
+      { id: "loc-s-kpendek", name: "Kemeja Pendek", price: 10000 },
+      { id: "loc-s-kpanjang", name: "Kemeja Panjang", price: 15000 },
+      { id: "loc-s-kaos", name: "Kaos / T-Shirt", price: 10000 },
+      { id: "loc-s-gpendek", name: "Gaun Pendek", price: 15000 },
+      { id: "loc-s-gpanjang", name: "Gaun Panjang", price: 20000 },
+      { id: "loc-s-hkecil", name: "Handuk Kecil", price: 10000 },
+      { id: "loc-s-hbesar", name: "Handuk Besar", price: 15000 },
+      { id: "loc-s-sprei", name: "Sprei / Selimut", price: 15000 },
+      { id: "loc-s-jas", name: "Jas", price: 25000 },
+      { id: "loc-s-jaket", name: "Jaket Biasa", price: 15000 },
+      { id: "loc-s-jkulit", name: "Jaket Kulit", price: 25000 },
+      { id: "loc-s-blezer", name: "Blezer", price: 20000 },
+      { id: "loc-s-kebaya-p", name: "Kebaya Pendek", price: 10000 },
+      { id: "loc-s-kebaya-l", name: "Kebaya Panjang", price: 15000 },
+      { id: "loc-s-mukena", name: "Mukena 1 Set", price: 0, isFree: true },
+    ],
+  },
+  outside: {
+    label: "Di Luar Wilayah Pengadegan - Cikoko",
+    shortLabel: "Luar Pengadegan - Cikoko",
+    extraNote: "*Harga tertera per 1 kg pakaian untuk pelanggan di luar wilayah Pengadegan & Cikoko.",
+    kiloan: [
+      { id: "out-r-cks", name: "Cuci + Kering + Setrika", meta: "3 Hari Reguler", price: 7000 },
+      { id: "out-r-ck", name: "Cuci Kering", meta: "3 Hari Reguler", price: 6000 },
+      { id: "out-r-s", name: "Setrika", meta: "3 Hari Reguler", price: 6000 },
+    ],
+    extra: [
+      { id: "out-e-cks", name: "1 Hari Express — Cuci + Kering + Setrika", meta: "Selesai 1 Hari", price: 13000, highlight: false },
+      { id: "out-e-ck", name: "1 Hari Express — Cuci Kering", meta: "Selesai 1 Hari", price: 10000, highlight: false },
+      { id: "out-e-s", name: "1 Hari Express — Setrika", meta: "Selesai 1 Hari", price: 10000, highlight: false },
+      { id: "out-k-cks", name: "6 Jam Kilat — Cuci + Kering + Setrika", meta: "Kilat 6 Jam", price: 15000, highlight: true },
+      { id: "out-k-ck", name: "6 Jam Kilat — Cuci Kering", meta: "Kilat 6 Jam", price: 13000, highlight: true },
+      { id: "out-k-s", name: "6 Jam Kilat — Setrika", meta: "Kilat 6 Jam", price: 13000, highlight: true },
+    ],
+    satuan: [
+      { id: "out-s-bc-s", name: "Badcover Kecil", price: 20000 },
+      { id: "out-s-bc-m", name: "Badcover Sedang", price: 25000 },
+      { id: "out-s-bc-l", name: "Badcover Besar", price: 35000 },
+      { id: "out-s-batik", name: "Baju Batik", price: 15000 },
+      { id: "out-s-cpanjang", name: "Celana Panjang", price: 20000 },
+      { id: "out-s-cpendek", name: "Celana Pendek", price: 15000 },
+      { id: "out-s-kpanjang", name: "Kemeja Panjang", price: 20000 },
+      { id: "out-s-kpendek", name: "Kemeja Pendek", price: 15000 },
+      { id: "out-s-kaos", name: "Kaos / T-Shirt", price: 15000 },
+      { id: "out-s-gpendek", name: "Gaun Pendek", price: 20000 },
+      { id: "out-s-gpanjang", name: "Gaun Panjang", price: 25000 },
+      { id: "out-s-hkecil", name: "Handuk Kecil", price: 15000 },
+      { id: "out-s-hbesar", name: "Handuk Besar", price: 20000 },
+      { id: "out-s-sprai", name: "Sprai 1 Set", price: 20000 },
+      { id: "out-s-selimut", name: "Selimut", price: 20000 },
+      { id: "out-s-jas", name: "Jas", price: 20000 },
+      { id: "out-s-jaket", name: "Jaket Biasa", price: 20000 },
+    ],
+  },
+};
+
+const state = {
+  priceZone: "local",
+  priceSearch: "",
+  calcZone: "local",
+  calcKiloanId: PRICING_DATA.local.kiloan[0].id,
+  calcWeight: 0,
+  calcSatuanSearch: "",
+  satuanQty: {},
+};
+
+const formatRupiah = (amount) => {
+  if (amount === 0) return "Rp 0";
+  return "Rp " + Math.round(amount).toLocaleString("id-ID");
+};
+
+const showToast = (message) => {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2400);
+};
+
+// Render Pricing Section
+function renderPricingSection() {
+  const data = PRICING_DATA[state.priceZone];
+  const kiloanList = document.getElementById("priceKiloanList");
+  const extraList = document.getElementById("priceExtraList");
+  const extraNote = document.getElementById("extraNote");
+  const satuanGrid = document.getElementById("priceSatuanGrid");
+
+  kiloanList.innerHTML = data.kiloan
+    .map(
+      (item) => `
+      <div class="price-row">
+        <div>
+          <span class="price-row-name">${item.name}</span>
+          <span class="price-row-meta">${item.meta}</span>
+        </div>
+        <span class="price-row-val">${formatRupiah(item.price)} / kg</span>
+      </div>
+    `
+    )
+    .join("");
+
+  extraList.innerHTML = data.extra
+    .map(
+      (item) => `
+      <div class="price-row ${item.highlight ? "highlight" : ""}">
+        <div>
+          <span class="price-row-name">${item.name}</span>
+          <span class="price-row-meta">${item.meta}</span>
+        </div>
+        <span class="price-row-val">${formatRupiah(item.price)} / kg</span>
+      </div>
+    `
+    )
+    .join("");
+
+  extraNote.textContent = data.extraNote;
+
+  const query = state.priceSearch.trim().toLowerCase();
+  const filteredSatuan = data.satuan.filter((item) =>
+    item.name.toLowerCase().includes(query)
+  );
+
+  if (filteredSatuan.length === 0) {
+    satuanGrid.innerHTML = `<div class="summary-empty" style="grid-column: 1 / -1;">Item "${state.priceSearch}" tidak ditemukan.</div>`;
+    return;
+  }
+
+  satuanGrid.innerHTML = filteredSatuan
+    .map(
+      (item) => `
+      <div class="satuan-item ${item.isFree ? "is-free" : ""}">
+        <span class="satuan-item-name">${item.name}</span>
+        <span class="satuan-item-price">${item.isFree ? "FREE" : formatRupiah(item.price)}</span>
+      </div>
+    `
+    )
+    .join("");
+}
+
+// Calculator Helpers
+function getAllKiloanOptions(zone) {
+  const data = PRICING_DATA[zone];
+  return [...data.kiloan, ...data.extra];
+}
+
+function renderCalculatorOptions() {
+  const select = document.getElementById("calcKiloanSelect");
+  const options = getAllKiloanOptions(state.calcZone);
+  const data = PRICING_DATA[state.calcZone];
+
+  const kiloanOpts = data.kiloan
+    .map(
+      (o) =>
+        `<option value="${o.id}">${o.name} (${o.meta}) — ${formatRupiah(o.price)}/kg</option>`
+    )
+    .join("");
+
+  const extraOpts = data.extra
+    .map(
+      (o) =>
+        `<option value="${o.id}">${o.name} (${o.meta}) — ${formatRupiah(o.price)}/kg</option>`
+    )
+    .join("");
+
+  select.innerHTML = `
+    <optgroup label="Harga Kiloan Reguler">
+      ${kiloanOpts}
+    </optgroup>
+    <optgroup label="Layanan Extra (1 Hari / Express 6 Jam)">
+      ${extraOpts}
+    </optgroup>
+  `;
+
+  const stillExists = options.some((o) => o.id === state.calcKiloanId);
+  if (!stillExists) {
+    state.calcKiloanId = options[0].id;
+  }
+  select.value = state.calcKiloanId;
+}
+
+function renderCalculatorSatuanList() {
+  const container = document.getElementById("calcSatuanList");
+  const items = PRICING_DATA[state.calcZone].satuan;
+  const query = state.calcSatuanSearch.trim().toLowerCase();
+  const filtered = items.filter((item) => item.name.toLowerCase().includes(query));
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="summary-empty" style="grid-column: 1 / -1;">Item "${state.calcSatuanSearch}" tidak ditemukan.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered
+    .map((item) => {
+      const qty = state.satuanQty[item.id] || 0;
+      return `
+        <div class="calc-satuan-row ${qty > 0 ? "active" : ""} ${item.isFree ? "is-free" : ""}">
+          <div class="calc-satuan-info">
+            <strong>${item.name}</strong>
+            <span>${item.isFree ? "FREE (Rp 0)" : formatRupiah(item.price)}</span>
+          </div>
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}" aria-label="Kurangi ${item.name}">−</button>
+            <span class="qty-val">${qty}</span>
+            <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}" aria-label="Tambah ${item.name}">+</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function computeCalculation() {
+  const data = PRICING_DATA[state.calcZone];
+  const allKiloan = getAllKiloanOptions(state.calcZone);
+  const selectedKiloan = allKiloan.find((o) => o.id === state.calcKiloanId) || allKiloan[0];
+  const weight = Math.max(0, Number(state.calcWeight) || 0);
+  const subtotalKiloan = Math.round(weight * selectedKiloan.price);
+
+  const selectedSatuan = [];
+  let subtotalSatuan = 0;
+  let totalSatuanQty = 0;
+
+  data.satuan.forEach((item) => {
+    const qty = state.satuanQty[item.id] || 0;
+    if (qty > 0) {
+      const lineTotal = qty * item.price;
+      subtotalSatuan += lineTotal;
+      totalSatuanQty += qty;
+      selectedSatuan.push({ ...item, qty, lineTotal });
+    }
+  });
+
+  return {
+    zoneLabel: data.shortLabel,
+    selectedKiloan,
+    weight,
+    subtotalKiloan,
+    selectedSatuan,
+    totalSatuanQty,
+    subtotalSatuan,
+    grandTotal: subtotalKiloan + subtotalSatuan,
+  };
+}
+
+function buildOrderMessage(calc) {
+  const customerName = document.getElementById("customerName")?.value.trim();
+  const lines = [
+    "Halo *Bilas Laundry*, saya ingin estimasi/pesan layanan laundry:",
+    "",
+    customerName ? `Nama: ${customerName}` : null,
+    `Wilayah: ${calc.zoneLabel}`,
+    "",
+  ].filter((l) => l !== null);
+
+  if (calc.weight > 0) {
+    lines.push(
+      `*Laundry Kiloan / Extra:*`,
+      `- ${calc.selectedKiloan.name} (${calc.weight} kg × ${formatRupiah(calc.selectedKiloan.price)}) = ${formatRupiah(calc.subtotalKiloan)}`,
+      ""
+    );
+  }
+
+  if (calc.selectedSatuan.length > 0) {
+    lines.push(`*Laundry Satuan:*`);
+    calc.selectedSatuan.forEach((item) => {
+      const priceStr = item.isFree ? "FREE" : formatRupiah(item.lineTotal);
+      lines.push(`- ${item.name} × ${item.qty} = ${priceStr}`);
+    });
+    lines.push("");
+  }
+
+  if (calc.weight === 0 && calc.selectedSatuan.length === 0) {
+    lines.push("Saya ingin menanyakan informasi layanan laundry di Bilas Laundry.");
+  } else {
+    lines.push(`*Total Estimasi Pembayaran: ${formatRupiah(calc.grandTotal)}*`);
+  }
+
+  return lines.join("\n");
+}
+
+function renderSummary() {
+  const calc = computeCalculation();
+
+  document.getElementById("summaryZoneBadge").textContent = `📍 Wilayah: ${calc.zoneLabel}`;
+  document.getElementById("subtotalKiloan").textContent = formatRupiah(calc.subtotalKiloan);
+  document.getElementById("subtotalSatuan").textContent = formatRupiah(calc.subtotalSatuan);
+  document.getElementById("totalSatuanQty").textContent = String(calc.totalSatuanQty);
+  document.getElementById("grandTotal").textContent = formatRupiah(calc.grandTotal);
+
+  const itemsWrap = document.getElementById("summaryItems");
+  const summaryRows = [];
+
+  if (calc.weight > 0) {
+    summaryRows.push(`
+      <div class="summary-line">
+        <div>
+          <span class="summary-line-title">${calc.selectedKiloan.name}</span>
+          <span class="summary-line-sub">${calc.weight} kg × ${formatRupiah(calc.selectedKiloan.price)}</span>
+        </div>
+        <span class="summary-line-price">${formatRupiah(calc.subtotalKiloan)}</span>
+      </div>
+    `);
+  }
+
+  calc.selectedSatuan.forEach((item) => {
+    summaryRows.push(`
+      <div class="summary-line">
+        <div>
+          <span class="summary-line-title">${item.name}</span>
+          <span class="summary-line-sub">${item.qty} pcs × ${item.isFree ? "FREE" : formatRupiah(item.price)}</span>
+        </div>
+        <span class="summary-line-price">${item.isFree ? "FREE" : formatRupiah(item.lineTotal)}</span>
+      </div>
+    `);
+  });
+
+  if (summaryRows.length === 0) {
+    itemsWrap.innerHTML = `
+      <div class="summary-empty">
+        Masukkan berat kiloan atau pilih item satuan untuk menghitung total biaya.
+      </div>
+    `;
+  } else {
+    itemsWrap.innerHTML = summaryRows.join("");
+  }
+
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderMessage(calc))}`;
+  document.getElementById("waOrderBtn").setAttribute("href", waUrl);
+}
+
+// Event Setup
+function initNavigation() {
+  const navToggle = document.getElementById("navToggle");
+  const mainNav = document.getElementById("mainNav");
+  const navLinks = mainNav.querySelectorAll(".nav-link");
+
+  navToggle.addEventListener("click", () => {
+    const isOpen = mainNav.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      mainNav.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  // Scroll spy for active nav link
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute("id");
+          navLinks.forEach((l) => {
+            l.classList.toggle("active", l.getAttribute("href") === `#${id}`);
+          });
+        }
+      });
+    },
+    { rootMargin: "-35% 0px -55% 0px" }
+  );
+  sections.forEach((sec) => observer.observe(sec));
+}
+
+function initPricingEvents() {
+  const zoneButtons = document.querySelectorAll(".zone-btn");
+  zoneButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      zoneButtons.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      state.priceZone = btn.dataset.zone;
+      renderPricingSection();
+    });
+  });
+
+  document.getElementById("priceSearchInput").addEventListener("input", (e) => {
+    state.priceSearch = e.target.value;
+    renderPricingSection();
+  });
+}
+
+function initCalculatorEvents() {
+  document.querySelectorAll('input[name="calcZone"]').forEach((radio) => {
+    radio.addEventListener("change", (e) => {
+      state.calcZone = e.target.value;
+      state.satuanQty = {};
+      renderCalculatorOptions();
+      renderCalculatorSatuanList();
+      renderSummary();
+    });
+  });
+
+  document.getElementById("calcKiloanSelect").addEventListener("change", (e) => {
+    state.calcKiloanId = e.target.value;
+    renderSummary();
+  });
+
+  const weightInput = document.getElementById("calcWeightInput");
+  const updateWeight = (val) => {
+    const clean = Math.max(0, Math.min(500, Math.round(val * 10) / 10));
+    state.calcWeight = clean;
+    weightInput.value = clean;
+    renderSummary();
+  };
+
+  weightInput.addEventListener("input", (e) => {
+    const parsed = parseFloat(e.target.value);
+    state.calcWeight = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+    renderSummary();
+  });
+
+  document.getElementById("weightMinus").addEventListener("click", () => {
+    updateWeight((parseFloat(weightInput.value) || 0) - 0.5);
+  });
+
+  document.getElementById("weightPlus").addEventListener("click", () => {
+    updateWeight((parseFloat(weightInput.value) || 0) + 0.5);
+  });
+
+  document.querySelectorAll(".chip-btn[data-weight]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      updateWeight(parseFloat(btn.dataset.weight));
+    });
+  });
+
+  document.getElementById("calcSatuanSearch").addEventListener("input", (e) => {
+    state.calcSatuanSearch = e.target.value;
+    renderCalculatorSatuanList();
+  });
+
+  document.getElementById("calcSatuanList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".qty-btn");
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    const current = state.satuanQty[id] || 0;
+    const next = action === "inc" ? current + 1 : Math.max(0, current - 1);
+    if (next === 0) {
+      delete state.satuanQty[id];
+    } else {
+      state.satuanQty[id] = next;
+    }
+    renderCalculatorSatuanList();
+    renderSummary();
+  });
+
+  document.getElementById("customerName").addEventListener("input", renderSummary);
+
+  document.getElementById("resetCalcBtn").addEventListener("click", () => {
+    state.satuanQty = {};
+    state.calcSatuanSearch = "";
+    document.getElementById("calcSatuanSearch").value = "";
+    document.getElementById("customerName").value = "";
+    updateWeight(0);
+    renderCalculatorSatuanList();
+    renderSummary();
+    showToast("Kalkulator berhasil direset");
+  });
+
+  document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+    const msg = buildOrderMessage(computeCalculation()).replace(/\*/g, "");
+    try {
+      await navigator.clipboard.writeText(msg);
+      showToast("Rincian harga berhasil disalin!");
+    } catch {
+      showToast("Gagal menyalin otomatis. Silakan salin manual.");
+    }
+  });
+
+  // Preset links from Service cards
+  document.querySelectorAll("[data-preset]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const preset = link.dataset.preset;
+      const options = getAllKiloanOptions(state.calcZone);
+      if (preset === "express") {
+        const expressOpt =
+          options.find((o) => o.name.toLowerCase().includes("6 jam")) || options[options.length - 1];
+        state.calcKiloanId = expressOpt.id;
+        if (state.calcWeight === 0) {
+          state.calcWeight = 3;
+          weightInput.value = 3;
+        }
+        renderCalculatorOptions();
+        renderSummary();
+      } else if (preset === "kiloan") {
+        state.calcKiloanId = options[0].id;
+        if (state.calcWeight === 0) {
+          state.calcWeight = 3;
+          weightInput.value = 3;
+        }
+        renderCalculatorOptions();
+        renderSummary();
+      }
+    });
+  });
+}
+
+function initUtilities() {
+  document.getElementById("yearNow").textContent = String(new Date().getFullYear());
+
+  document.getElementById("copyAddressBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(`Bilas Laundry - ${OUTLET_ADDRESS}`);
+      showToast("Alamat lengkap berhasil disalin!");
+    } catch {
+      showToast("Alamat: " + OUTLET_ADDRESS);
+    }
+  });
+
+  // Poster modal
+  const modal = document.getElementById("posterModal");
+  const openBtn = document.getElementById("openPosterBtn");
+  const closeBtn = document.getElementById("closePosterBtn");
+
+  const closeModal = () => {
+    modal.hidden = true;
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  openBtn.addEventListener("click", () => {
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  });
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) closeModal();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initNavigation();
+  initPricingEvents();
+  initCalculatorEvents();
+  initUtilities();
+
+  renderPricingSection();
+  renderCalculatorOptions();
+  renderCalculatorSatuanList();
+  renderSummary();
+});
