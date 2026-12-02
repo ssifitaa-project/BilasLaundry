@@ -230,6 +230,7 @@
             </button>
           </div>
           <div class="poster-actions">
+            <span class="sync-badge" id="pricingSourceBadge" title="Status sinkronisasi tarif">Tarif Resmi Lokal</span>
             <button type="button" class="btn btn-ghost btn-sm" id="openPosterBtn">
               🖼️ Lihat Poster Pricelist Asli
             </button>
@@ -411,11 +412,20 @@
               </div>
 
               <div class="summary-customer">
-                <label for="customerName">Nama Anda (opsional, untuk pesan WA)</label>
+                <label for="customerName">Nama Anda (wajib untuk simpan order)</label>
                 <input type="text" id="customerName" class="form-control" placeholder="Contoh: Budi" />
+
+                <label for="customerWhatsapp" class="mt-sm">No. WhatsApp Anda (opsional)</label>
+                <input type="tel" id="customerWhatsapp" class="form-control" placeholder="Contoh: 081234567890" />
+
+                <label for="customerNotes" class="mt-sm">Catatan / Alamat Jemput (opsional)</label>
+                <input type="text" id="customerNotes" class="form-control" placeholder="Mis. Antar jemput Jl. Pengadegan" />
               </div>
 
               <div class="summary-actions">
+                <button type="button" id="saveOrderBtn" class="btn btn-primary btn-block">
+                  💾 Simpan Pesanan &amp; Dapatkan Kode
+                </button>
                 <a id="waOrderBtn" href="https://wa.me/6285882623565" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-block">
                   💬 Kirim Pesanan via WhatsApp
                 </a>
@@ -423,11 +433,34 @@
                   📋 Salin Rincian Harga
                 </button>
               </div>
+
+              <div id="orderSavedBox" class="order-saved-box" hidden>
+                <div class="order-saved-title">✅ Pesanan Tersimpan!</div>
+                <p>Kode pesanan Anda: <strong id="savedOrderCode">-</strong></p>
+                <button type="button" id="copyOrderCodeBtn" class="btn btn-ghost btn-sm">Salin Kode Pesanan</button>
+              </div>
+
               <p class="summary-disclaimer">
                 *Total akhir dikonfirmasi setelah penimbangan &amp; pengecekan fisik pakaian di outlet Bilas Laundry.
               </p>
             </div>
           </aside>
+        </div>
+
+        <!-- Lacak Status Pesanan (Supabase) -->
+        <div class="tracker-card">
+          <div class="tracker-info">
+            <span class="section-eyebrow">Cek Status Cucian</span>
+            <h3>Lacak Pesanan Anda</h3>
+            <p>Masukkan kode pesanan yang Anda dapatkan saat menyimpan order (contoh: <code>BLS-20261202-1234</code>).</p>
+          </div>
+          <div class="tracker-form-wrap">
+            <form id="orderTrackerForm" class="tracker-form">
+              <input type="text" id="orderCodeInput" class="form-control" placeholder="Masukkan kode pesanan (BLS-...)" required />
+              <button type="submit" id="trackOrderBtn" class="btn btn-primary">🔍 Cek Status</button>
+            </form>
+            <div id="orderTrackResult" class="tracker-result" hidden></div>
+          </div>
         </div>
       </div>
     </section>
@@ -613,6 +646,8 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -87,7 +87,16 @@ const state = {
   calcWeight: 0,
   calcSatuanSearch: "",
   satuanQty: {},
+  lastSavedOrderCode: "",
 };
+
+const escapeHtml = (str) =>
+  String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 const formatRupiah = (amount) => {
   if (amount === 0) return "Rp 0";
@@ -272,11 +281,16 @@ function computeCalculation() {
 
 function buildOrderMessage(calc) {
   const customerName = document.getElementById("customerName")?.value.trim();
+  const customerWhatsapp = document.getElementById("customerWhatsapp")?.value.trim();
+  const customerNotes = document.getElementById("customerNotes")?.value.trim();
   const lines = [
     "Halo *Bilas Laundry*, saya ingin estimasi/pesan layanan laundry:",
     "",
+    state.lastSavedOrderCode ? `Kode Pesanan: *${state.lastSavedOrderCode}*` : null,
     customerName ? `Nama: ${customerName}` : null,
+    customerWhatsapp ? `No. WA: ${customerWhatsapp}` : null,
     `Wilayah: ${calc.zoneLabel}`,
+    customerNotes ? `Catatan: ${customerNotes}` : null,
     "",
   ].filter((l) => l !== null);
 
@@ -478,12 +492,18 @@ function initCalculatorEvents() {
   });
 
   document.getElementById("customerName").addEventListener("input", renderSummary);
+  document.getElementById("customerWhatsapp").addEventListener("input", renderSummary);
+  document.getElementById("customerNotes").addEventListener("input", renderSummary);
 
   document.getElementById("resetCalcBtn").addEventListener("click", () => {
     state.satuanQty = {};
     state.calcSatuanSearch = "";
+    state.lastSavedOrderCode = "";
     document.getElementById("calcSatuanSearch").value = "";
     document.getElementById("customerName").value = "";
+    document.getElementById("customerWhatsapp").value = "";
+    document.getElementById("customerNotes").value = "";
+    document.getElementById("orderSavedBox").hidden = true;
     updateWeight(0);
     renderCalculatorSatuanList();
     renderSummary();
@@ -498,6 +518,147 @@ function initCalculatorEvents() {
     } catch {
       showToast("Gagal menyalin otomatis. Silakan salin manual.");
     }
+  });
+
+  // Simpan pesanan ke Supabase
+  const saveOrderBtn = document.getElementById("saveOrderBtn");
+  const orderSavedBox = document.getElementById("orderSavedBox");
+  const savedOrderCodeEl = document.getElementById("savedOrderCode");
+
+  saveOrderBtn.addEventListener("click", async () => {
+    const calc = computeCalculation();
+    const customerName = document.getElementById("customerName").value.trim();
+    const customerWhatsapp = document.getElementById("customerWhatsapp").value.trim();
+    const customerNotes = document.getElementById("customerNotes").value.trim();
+
+    if (calc.weight === 0 && calc.totalSatuanQty === 0) {
+      showToast("Pilih berat kiloan atau item satuan terlebih dahulu.");
+      return;
+    }
+
+    if (!customerName) {
+      showToast("Mohon isi Nama Anda terlebih dahulu.");
+      document.getElementById("customerName").focus();
+      return;
+    }
+
+    if (!window.BilasSupabase || !window.BilasSupabase.client) {
+      showToast("Koneksi Supabase belum tersedia.");
+      return;
+    }
+
+    const now = new Date();
+    const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+    const randPart = String(Math.floor(1000 + Math.random() * 9000));
+    const orderCode = `BLS-${datePart}-${randPart}`;
+
+    const payload = {
+      order_code: orderCode,
+      customer_name: customerName,
+      customer_whatsapp: customerWhatsapp,
+      zone: state.calcZone,
+      kiloan_service: calc.weight > 0 ? calc.selectedKiloan.name : "",
+      weight_kg: calc.weight,
+      subtotal_kiloan: calc.subtotalKiloan,
+      satuan_items: calc.selectedSatuan.map((i) => ({
+        name: i.name,
+        qty: i.qty,
+        price: i.price,
+        line_total: i.lineTotal,
+      })),
+      subtotal_satuan: calc.subtotalSatuan,
+      total_price: calc.grandTotal,
+      notes: customerNotes,
+    };
+
+    const originalLabel = saveOrderBtn.textContent;
+    saveOrderBtn.disabled = true;
+    saveOrderBtn.textContent = "⏳ Menyimpan pesanan...";
+
+    const result = await window.BilasSupabase.saveLaundryOrderToSupabase(payload);
+
+    saveOrderBtn.disabled = false;
+    saveOrderBtn.textContent = originalLabel;
+
+    if (!result.ok) {
+      console.warn("Supabase insert error:", result.reason);
+      showToast("Tabel Supabase belum siap. Silakan jalankan supabase-schema.sql dulu.");
+      return;
+    }
+
+    state.lastSavedOrderCode = orderCode;
+    savedOrderCodeEl.textContent = orderCode;
+    orderSavedBox.hidden = false;
+    document.getElementById("orderCodeInput").value = orderCode;
+    renderSummary();
+    showToast(`Pesanan ${orderCode} tersimpan di Supabase!`);
+  });
+
+  document.getElementById("copyOrderCodeBtn").addEventListener("click", async () => {
+    const code = savedOrderCodeEl.textContent.trim();
+    if (!code || code === "-") return;
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast("Kode pesanan berhasil disalin!");
+    } catch {
+      showToast(`Kode pesanan: ${code}`);
+    }
+  });
+
+  // Lacak pesanan di Supabase
+  const trackerForm = document.getElementById("orderTrackerForm");
+  const trackResultEl = document.getElementById("orderTrackResult");
+
+  trackerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = document.getElementById("orderCodeInput").value.trim().toUpperCase();
+    if (!code) return;
+
+    if (!window.BilasSupabase || !window.BilasSupabase.client) {
+      trackResultEl.hidden = false;
+      trackResultEl.className = "tracker-result is-error";
+      trackResultEl.textContent = "Koneksi Supabase belum tersedia.";
+      return;
+    }
+
+    const trackBtn = document.getElementById("trackOrderBtn");
+    trackBtn.disabled = true;
+    trackBtn.textContent = "⏳ Mencari...";
+
+    const res = await window.BilasSupabase.trackLaundryOrderInSupabase(code);
+
+    trackBtn.disabled = false;
+    trackBtn.textContent = "🔍 Cek Status";
+
+    trackResultEl.hidden = false;
+    if (!res.ok) {
+      trackResultEl.className = "tracker-result is-error";
+      trackResultEl.textContent = res.notFound
+        ? `Pesanan dengan kode "${code}" tidak ditemukan.`
+        : `Belum dapat melacak pesanan (${res.reason}).`;
+      return;
+    }
+
+    const o = res.order;
+    const isDone = o.status === "Siap Diambil / Diantar" || o.status === "Selesai";
+    const zoneName = o.zone === "local" ? "Pengadegan & Cikoko" : "Luar Pengadegan - Cikoko";
+    const createdStr = new Date(o.created_at).toLocaleString("id-ID", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+
+    trackResultEl.className = "tracker-result";
+    trackResultEl.innerHTML = `
+      <div class="tracker-status-head">
+        <strong>${escapeHtml(o.order_code)} — ${escapeHtml(o.customer_name)}</strong>
+        <span class="status-pill ${isDone ? "done" : ""}">${escapeHtml(o.status)}</span>
+      </div>
+      <div class="tracker-meta">
+        <span>📍 ${escapeHtml(zoneName)}</span>
+        <span>💰 Total: <strong>${escapeHtml(formatRupiah(o.total_price))}</strong></span>
+        <span>🕒 ${escapeHtml(createdStr)}</span>
+      </div>
+    `;
   });
 
   // Preset links from Service cards
@@ -566,6 +727,49 @@ function initUtilities() {
   });
 }
 
+async function syncPricingFromSupabase() {
+  const badge = document.getElementById("pricingSourceBadge");
+  if (!window.BilasSupabase) return;
+
+  const res = await window.BilasSupabase.fetchLivePricingFromSupabase();
+  if (!res.ok) {
+    return;
+  }
+
+  const nextLocal = { kiloan: [], extra: [], satuan: [] };
+  const nextOutside = { kiloan: [], extra: [], satuan: [] };
+
+  res.rows.forEach((row) => {
+    const targetZone = row.zone === "outside" ? nextOutside : nextLocal;
+    if (!targetZone[row.category]) return;
+    targetZone[row.category].push({
+      id: row.id,
+      name: row.name,
+      meta: row.meta || "",
+      price: Number(row.price) || 0,
+      highlight: Boolean(row.highlight),
+      isFree: Boolean(row.is_free),
+    });
+  });
+
+  if (nextLocal.kiloan.length > 0) PRICING_DATA.local.kiloan = nextLocal.kiloan;
+  if (nextLocal.extra.length > 0) PRICING_DATA.local.extra = nextLocal.extra;
+  if (nextLocal.satuan.length > 0) PRICING_DATA.local.satuan = nextLocal.satuan;
+  if (nextOutside.kiloan.length > 0) PRICING_DATA.outside.kiloan = nextOutside.kiloan;
+  if (nextOutside.extra.length > 0) PRICING_DATA.outside.extra = nextOutside.extra;
+  if (nextOutside.satuan.length > 0) PRICING_DATA.outside.satuan = nextOutside.satuan;
+
+  if (badge) {
+    badge.textContent = "🟢 Tarif Live Supabase";
+    badge.classList.add("is-live");
+  }
+
+  renderPricingSection();
+  renderCalculatorOptions();
+  renderCalculatorSatuanList();
+  renderSummary();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initPricingEvents();
@@ -576,4 +780,5 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCalculatorOptions();
   renderCalculatorSatuanList();
   renderSummary();
+  syncPricingFromSupabase();
 });
