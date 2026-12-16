@@ -53,20 +53,21 @@ function setSession(token, username) {
   }
 }
 
-function showView(isLoggedIn) {
-  document.getElementById("loginView").hidden = isLoggedIn;
-  document.getElementById("dashboardView").hidden = !isLoggedIn;
-  if (isLoggedIn) {
-    document.getElementById("adminUserBadge").textContent = `Masuk sebagai ${adminState.username || "admin"}`;
-  }
+function redirectToLogin() {
+  setSession("", "");
+  window.location.replace("login.html");
+}
+
+function showDashboard() {
+  document.getElementById("authCheckingView").hidden = true;
+  document.getElementById("dashboardView").hidden = false;
+  document.getElementById("adminUserBadge").textContent = `Masuk sebagai ${adminState.username || "admin"}`;
 }
 
 function handleSessionError(reason) {
   const msg = String(reason || "");
   if (msg.toLowerCase().includes("sesi admin")) {
-    setSession("", "");
-    showView(false);
-    showToast("Sesi berakhir, silakan login ulang.");
+    redirectToLogin();
     return true;
   }
   return false;
@@ -257,52 +258,6 @@ function openProductFormModal(product = null) {
 
   openModal("productModal");
   document.getElementById("prodName").focus();
-}
-
-function initLogin() {
-  const loginForm = document.getElementById("adminLoginForm");
-  const errorBox = document.getElementById("loginErrorBox");
-  const submitBtn = document.getElementById("loginSubmitBtn");
-  const pwdInput = document.getElementById("loginPassword");
-
-  document.getElementById("togglePasswordBtn").addEventListener("click", () => {
-    pwdInput.type = pwdInput.type === "password" ? "text" : "password";
-  });
-
-  loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    errorBox.hidden = true;
-    const username = document.getElementById("loginUsername").value.trim();
-    const password = pwdInput.value;
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "⏳ Memeriksa login...";
-
-    const res = await window.BilasSupabase.adminLogin(username, password);
-
-    submitBtn.disabled = false;
-    submitBtn.textContent = "🔐 Masuk ke Admin Panel";
-
-    if (!res.ok) {
-      errorBox.hidden = false;
-      errorBox.textContent = res.reason?.includes("Could not find the function")
-        ? "Fungsi admin di Supabase belum aktif. Jalankan supabase-schema.sql terbaru di Supabase SQL Editor."
-        : "Gagal terhubung ke Supabase: " + res.reason;
-      return;
-    }
-
-    if (!res.data || !res.data.ok) {
-      errorBox.hidden = false;
-      errorBox.textContent = res.data?.message || "Username atau password salah.";
-      return;
-    }
-
-    setSession(res.data.token, res.data.username);
-    pwdInput.value = "";
-    showView(true);
-    showToast("Berhasil login sebagai " + res.data.username);
-    await Promise.all([loadProducts(), loadOrders()]);
-  });
 }
 
 function initDashboardEvents() {
@@ -518,11 +473,10 @@ function initDashboardEvents() {
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     const token = adminState.token;
     setSession("", "");
-    showView(false);
     if (token) {
       await window.BilasSupabase.adminLogout(token);
     }
-    showToast("Anda telah keluar dari Admin Panel.");
+    window.location.replace("login.html");
   });
 
   // Modal Close Controls
@@ -552,16 +506,19 @@ function initDashboardEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initLogin();
+  if (!adminState.token) {
+    redirectToLogin();
+    return;
+  }
+
   initDashboardEvents();
 
-  if (adminState.token) {
-    showView(true);
-    const ok = await loadProducts();
-    if (ok) {
-      await loadOrders();
-    }
-  } else {
-    showView(false);
+  const ok = await loadProducts();
+  if (!ok) {
+    redirectToLogin();
+    return;
   }
+
+  showDashboard();
+  await loadOrders();
 });
