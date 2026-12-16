@@ -80,10 +80,62 @@ async function trackLaundryOrderInSupabase(orderCode) {
   }
 }
 
+async function callAdminRpc(fnName, params = {}) {
+  if (!supabaseClient) {
+    return { ok: false, reason: "Supabase SDK belum siap." };
+  }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(fnName, params);
+    if (error) {
+      return { ok: false, reason: error.message, code: error.code };
+    }
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, reason: err.message || "Terjadi kesalahan jaringan." };
+  }
+}
+
 window.BilasSupabase = {
   url: SUPABASE_URL,
   client: supabaseClient,
   fetchLivePricingFromSupabase,
   saveLaundryOrderToSupabase,
   trackLaundryOrderInSupabase,
+  adminLogin: (username, password) =>
+    callAdminRpc("admin_login", { p_username: username, p_password: password }),
+  adminLogout: (token) =>
+    callAdminRpc("admin_logout", { p_token: token }),
+  adminChangePassword: (token, oldPassword, newPassword) =>
+    callAdminRpc("admin_change_password", {
+      p_token: token,
+      p_old_password: oldPassword,
+      p_new_password: newPassword,
+    }),
+  adminListPricing: (token) =>
+    callAdminRpc("admin_list_pricing", { p_token: token }),
+  adminUpsertPricing: (token, product) =>
+    callAdminRpc("admin_upsert_pricing", {
+      p_token: token,
+      p_id: product.id || "",
+      p_zone: product.zone,
+      p_category: product.category,
+      p_name: product.name,
+      p_meta: product.meta || "",
+      p_price: Number(product.price) || 0,
+      p_highlight: Boolean(product.highlight),
+      p_is_free: Boolean(product.is_free),
+      p_sort_order: Number(product.sort_order) || 0,
+      p_is_active: product.is_active !== false,
+    }),
+  adminDeletePricing: (token, id) =>
+    callAdminRpc("admin_delete_pricing", { p_token: token, p_id: id }),
+  adminListOrders: (token) =>
+    callAdminRpc("admin_list_orders", { p_token: token }),
+  adminUpdateOrderStatus: (token, orderId, status) =>
+    callAdminRpc("admin_update_order_status", {
+      p_token: token,
+      p_order_id: orderId,
+      p_status: status,
+    }),
 };

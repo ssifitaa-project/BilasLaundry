@@ -173,3 +173,294 @@ on conflict (id) do update set
   is_free = excluded.is_free,
   sort_order = excluded.sort_order,
   updated_at = now();
+
+
+-- ============================================================================
+-- 5. Admin Authentication & Manajemen Produk / Pesanan (RPC Aman)
+-- ============================================================================
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.admin_users (
+  id uuid primary key default gen_random_uuid(),
+  username text not null unique,
+  password_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_users enable row level security;
+
+create table if not exists public.admin_sessions (
+  token text primary key,
+  admin_id uuid not null references public.admin_users(id) on delete cascade,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_sessions enable row level security;
+
+-- Akun admin default:
+-- Username : admin
+-- Password : BilasAdmin2026!
+-- (Disarankan segera ganti password setelah login di Admin Panel)
+insert into public.admin_users (username, password_hash)
+values (
+  'admin',
+  extensions.crypt('BilasAdmin2026!', extensions.gen_salt('bf'))
+)
+on conflict (username) do nothing;
+
+create or replace function public._require_admin_session(p_token text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_admin_id uuid;
+begin
+  if p_token is null or trim(p_token) = '' then
+    raise exception 'Sesi admin tidak ditemukan. Silakan login kembali.';
+  end if;
+
+  delete from public.admin_sessions where expires_at < now();
+
+  select s.admin_id into v_admin_id
+  from public.admin_sessions s
+  where s.token = p_token
+    and s.expires_at >= now()
+  limit 1;
+
+  if v_admin_id is null then
+    raise exception 'Sesi admin tidak valid atau sudah kedaluwarsa. Silakan login ulang.';
+  end if;
+
+  return v_admin_id;
+end;
+$$;
+
+create or replace function public.admin_login(p_username text, p_password text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_user public.admin_users%rowtype;
+  v_token text;
+  v_expires timestamptz;
+begin
+  select * into v_user
+  from public.admin_users
+  where lower(trim(username)) = lower(trim(p_username))
+  limit 1;
+
+  if v_user.id is null or v_user.password_hash <> extensions.crypt(p_password, v_user.password_hash) then
+    return jsonb_build_object('ok', false, 'message', 'Username atau password salah.');
+  end if;
+
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
+  v_expires := now() + interval '24 hours';
+
+  insert into public.admin_sessions (token, admin_id, expires_at)
+  values (v_token, v_user.id, v_expires);
+
+  return jsonb_build_object(
+    'ok', true,
+    'token', v_token,
+    'username', v_user.username,
+    'expires_at', v_expires
+  );
+end;
+$$;
+
+create or replace function public.admin_logout(p_token text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.admin_sessions where token = p_token;
+  return true;
+end;
+$$;
+
+create or replace function public.admin_change_password(
+  p_token text,
+  p_old_password text,
+  p_new_password text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_admin_id uuid;
+  v_user public.admin_users%rowtype;
+begin
+  v_admin_id := public._require_admin_session(p_token);
+
+  if char_length(trim(coalesce(p_new_password, ''))) < 6 then
+    return jsonb_build_object('ok', false, 'message', 'Password baru minimal 6 karakter.');
+  end if;
+
+  select * into v_user from public.admin_users where id = v_admin_id;
+
+  if v_user.password_hash <> extensions.crypt(p_old_password, v_user.password_hash) then
+    return jsonb_build_object('ok', false, 'message', 'Password lama tidak sesuai.');
+  end if;
+
+  update public.admin_users
+  set password_hash = extensions.crypt(p_new_password, extensions.gen_salt('bf'))
+  where id = v_admin_id;
+
+  return jsonb_build_object('ok', true, 'message', 'Password admin berhasil diperbarui.');
+end;
+$$;
+
+create or replace function public.admin_list_pricing(p_token text)
+returns setof public.services_pricing
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public._require_admin_session(p_token);
+  return query
+  select *
+  from public.services_pricing
+  order by zone asc, category asc, sort_order asc, name asc;
+end;
+$$;
+
+create or replace function public.admin_upsert_pricing(
+  p_token text,
+  p_id text,
+  p_zone text,
+  p_category text,
+  p_name text,
+  p_meta text default '',
+  p_price integer default 0,
+  p_highlight boolean default false,
+  p_is_free boolean default false,
+  p_sort_order integer default 0,
+  p_is_active boolean default true
+)
+returns public.services_pricing
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.services_pricing%rowtype;
+  v_clean_id text;
+  v_clean_price integer;
+begin
+  perform public._require_admin_session(p_token);
+
+  if char_length(trim(coalesce(p_name, ''))) = 0 then
+    raise exception 'Nama produk tidak boleh kosong.';
+  end if;
+
+  v_clean_id := coalesce(nullif(trim(p_id), ''), lower(p_zone || '-' || p_category || '-' || substr(md5(random()::text || clock_timestamp()::text), 1, 8)));
+  v_clean_price := case when coalesce(p_is_free, false) then 0 else greatest(0, coalesce(p_price, 0)) end;
+
+  insert into public.services_pricing (
+    id, zone, category, name, meta, price, highlight, is_free, sort_order, is_active, updated_at
+  )
+  values (
+    v_clean_id,
+    p_zone,
+    p_category,
+    trim(p_name),
+    trim(coalesce(p_meta, '')),
+    v_clean_price,
+    coalesce(p_highlight, false),
+    coalesce(p_is_free, false),
+    coalesce(p_sort_order, 0),
+    coalesce(p_is_active, true),
+    now()
+  )
+  on conflict (id) do update set
+    zone = excluded.zone,
+    category = excluded.category,
+    name = excluded.name,
+    meta = excluded.meta,
+    price = excluded.price,
+    highlight = excluded.highlight,
+    is_free = excluded.is_free,
+    sort_order = excluded.sort_order,
+    is_active = excluded.is_active,
+    updated_at = now()
+  returning * into v_row;
+
+  return v_row;
+end;
+$$;
+
+create or replace function public.admin_delete_pricing(p_token text, p_id text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public._require_admin_session(p_token);
+  delete from public.services_pricing where id = p_id;
+  return found;
+end;
+$$;
+
+create or replace function public.admin_list_orders(p_token text)
+returns setof public.laundry_orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public._require_admin_session(p_token);
+  return query
+  select *
+  from public.laundry_orders
+  order by created_at desc
+  limit 100;
+end;
+$$;
+
+create or replace function public.admin_update_order_status(
+  p_token text,
+  p_order_id uuid,
+  p_status text
+)
+returns public.laundry_orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.laundry_orders%rowtype;
+begin
+  perform public._require_admin_session(p_token);
+
+  update public.laundry_orders
+  set status = p_status
+  where id = p_order_id
+  returning * into v_row;
+
+  if v_row.id is null then
+    raise exception 'Pesanan tidak ditemukan.';
+  end if;
+
+  return v_row;
+end;
+$$;
+
+grant execute on function public.admin_login(text, text) to anon, authenticated;
+grant execute on function public.admin_logout(text) to anon, authenticated;
+grant execute on function public.admin_change_password(text, text, text) to anon, authenticated;
+grant execute on function public.admin_list_pricing(text) to anon, authenticated;
+grant execute on function public.admin_upsert_pricing(text, text, text, text, text, text, integer, boolean, boolean, integer, boolean) to anon, authenticated;
+grant execute on function public.admin_delete_pricing(text, text) to anon, authenticated;
+grant execute on function public.admin_list_orders(text) to anon, authenticated;
+grant execute on function public.admin_update_order_status(text, uuid, text) to anon, authenticated;
