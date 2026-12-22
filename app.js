@@ -692,11 +692,6 @@ function initCalculatorEvents() {
 function initUtilities() {
   document.getElementById("yearNow").textContent = String(new Date().getFullYear());
 
-  const adminFooterLink = document.getElementById("adminFooterLink");
-  if (adminFooterLink && window.location.protocol === "file:") {
-    adminFooterLink.setAttribute("href", "admin.html");
-  }
-
   document.getElementById("copyAddressBtn").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(`Bilas Laundry - ${OUTLET_ADDRESS}`);
