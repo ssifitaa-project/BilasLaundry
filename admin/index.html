@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Bilas Laundry</title>
+  <link rel="icon" type="image/png" href="../assets/logo-bilas-laundry.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../admin.css" />
+</head>
+<body class="admin-body">
+  <!-- Auth Loading Guard -->
+  <div id="authCheckingView" class="admin-checking">
+    <div class="admin-checking-box">Memverifikasi sesi admin...</div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashboardView" class="admin-dashboard" hidden>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">Admin Bilas Laundry</span>
+            <span class="brand-sub" id="adminUserBadge">Masuk sebagai admin</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="../" class="btn btn-outline btn-sm">🌐 Lihat Website</a>
+          <button type="button" id="openChangePwdBtn" class="btn btn-ghost btn-sm">🔑 Ganti Password</button>
+          <button type="button" id="logoutBtn" class="btn btn-danger-soft btn-sm">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- Stats Row -->
+      <section class="admin-stats-grid" aria-label="Ringkasan Data">
+        <div class="admin-stat-card">
+          <span class="stat-kicker">Total Produk / Tarif</span>
+          <strong id="statTotalProducts">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span class="stat-kicker">Pengadegan &amp; Cikoko</span>
+          <strong id="statLocalProducts">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span class="stat-kicker">Luar Wilayah</span>
+          <strong id="statOutsideProducts">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span class="stat-kicker">Pesanan Masuk</span>
+          <strong id="statTotalOrders">0</strong>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="products" role="tab" aria-selected="true">
+          🧺 Manajemen Produk &amp; Tarif
+        </button>
+        <button type="button" class="admin-tab" data-tab="orders" role="tab" aria-selected="false">
+          📋 Pesanan Masuk
+        </button>
+      </div>
+
+      <!-- Tab Panel: Products -->
+      <section id="tabProducts" class="admin-panel-card">
+        <div class="admin-toolbar">
+          <div class="admin-filters">
+            <select id="filterZone" class="form-control" aria-label="Filter wilayah">
+              <option value="all">Semua Wilayah</option>
+              <option value="local">Pengadegan &amp; Cikoko</option>
+              <option value="outside">Luar Pengadegan - Cikoko</option>
+            </select>
+            <select id="filterCategory" class="form-control" aria-label="Filter kategori">
+              <option value="all">Semua Kategori</option>
+              <option value="satuan">Laundry Satuan</option>
+              <option value="kiloan">Laundry Kiloan</option>
+              <option value="extra">Layanan Extra</option>
+            </select>
+            <input type="search" id="searchProduct" class="form-control" placeholder="Cari produk (mis. Badcover Kecil, Jas)..." aria-label="Cari produk" />
+          </div>
+          <div class="admin-toolbar-actions">
+            <button type="button" id="refreshProductsBtn" class="btn btn-outline btn-sm">🔄 Refresh</button>
+            <button type="button" id="addProductBtn" class="btn btn-primary btn-sm">+ Tambah Produk</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Produk / Layanan</th>
+                <th>Wilayah</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Urutan</th>
+                <th>Status</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody">
+              <tr>
+                <td colspan="7" class="table-empty">Memuat daftar produk...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab Panel: Orders -->
+      <section id="tabOrders" class="admin-panel-card" hidden>
+        <div class="admin-toolbar">
+          <div>
+            <h2 class="panel-heading-sm">Daftar Pesanan Pelanggan</h2>
+            <p class="panel-sub-sm">Ubah status pesanan agar pelanggan bisa melacak progres cuciannya di website.</p>
+          </div>
+          <button type="button" id="refreshOrdersBtn" class="btn btn-outline btn-sm">🔄 Refresh Pesanan</button>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kode &amp; Tanggal</th>
+                <th>Pelanggan</th>
+                <th>Rincian</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr>
+                <td colspan="5" class="table-empty">Memuat pesanan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Product -->
+  <div class="modal-backdrop" id="productModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Tambah Produk / Tarif</h3>
+        <button type="button" class="modal-close" id="closeProductModalBtn" aria-label="Tutup modal">✕</button>
+      </div>
+
+      <form id="productForm" class="admin-form">
+        <input type="hidden" id="prodId" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prodZone">Wilayah</label>
+            <select id="prodZone" class="form-control" required>
+              <option value="local">Pengadegan &amp; Cikoko</option>
+              <option value="outside">Luar Pengadegan - Cikoko</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prodCategory">Kategori</label>
+            <select id="prodCategory" class="form-control" required>
+              <option value="satuan">Laundry Satuan</option>
+              <option value="kiloan">Laundry Kiloan</option>
+              <option value="extra">Layanan Extra</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prodName">Nama Produk / Layanan</label>
+          <input type="text" id="prodName" class="form-control" placeholder="Contoh: Badcover Kecil, Bedcover Jumbo, Cuci Sepatu" required />
+        </div>
+
+        <div class="form-group">
+          <label for="prodMeta">Keterangan / Estimasi (opsional)</label>
+          <input type="text" id="prodMeta" class="form-control" placeholder="Contoh: Estimasi 3 Hari, Kilat 6 Jam" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prodPrice">Harga (Rp)</label>
+            <input type="number" id="prodPrice" class="form-control" min="0" step="500" value="10000" required />
+          </div>
+          <div class="form-group">
+            <label for="prodSort">Urutan Tampil</label>
+            <input type="number" id="prodSort" class="form-control" min="0" step="1" value="1" required />
+          </div>
+        </div>
+
+        <div class="checkbox-grid">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="prodIsFree" />
+            <span>Gratis (FREE / Rp 0)</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="prodHighlight" />
+            <span>Sorot (Highlight Kuning)</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="prodIsActive" checked />
+            <span>Aktif Tampil di Website</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelProductModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" id="saveProductBtn" class="btn btn-primary">💾 Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Delete Confirmation -->
+  <div class="modal-backdrop" id="deleteModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog modal-xs">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Hapus Produk?</h3>
+        <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="Tutup modal">✕</button>
+      </div>
+      <p class="delete-confirm-text">
+        Apakah Anda yakin ingin menghapus <strong id="deleteProductName">-</strong>? Tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-outline">Batal</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">🗑️ Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Change Admin Password -->
+  <div class="modal-backdrop" id="passwordModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal-dialog modal-xs">
+      <div class="modal-header">
+        <h3 id="passwordModalTitle">Ganti Password Admin</h3>
+        <button type="button" class="modal-close" id="closePasswordModalBtn" aria-label="Tutup modal">✕</button>
+      </div>
+      <form id="changePasswordForm" class="admin-form">
+        <div class="form-group">
+          <label for="oldPwd">Password Lama</label>
+          <input type="password" id="oldPwd" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="newPwd">Password Baru (min. 6 karakter)</label>
+          <input type="password" id="newPwd" class="form-control" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label for="confirmNewPwd">Konfirmasi Password Baru</label>
+          <input type="password" id="confirmNewPwd" class="form-control" minlength="6" required />
+        </div>
+        <div id="pwdErrorBox" class="admin-alert is-error" hidden></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelPasswordModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" id="savePasswordBtn" class="btn btn-primary">Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../admin.js"></script>
+</body>
+</html>

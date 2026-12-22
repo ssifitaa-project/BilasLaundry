@@ -1,5 +1,7 @@
 const SESSION_TOKEN_KEY = "bilas_admin_token";
 const SESSION_USER_KEY = "bilas_admin_user";
+const IN_SUBFOLDER = /\/(admin|login)\/(index\.html)?$/i.test(window.location.pathname);
+const LOGIN_URL = IN_SUBFOLDER ? "../login/" : "login.html";
 
 const ORDER_STATUSES = [
   "Menunggu Konfirmasi",
@@ -55,7 +57,7 @@ function setSession(token, username) {
 
 function redirectToLogin() {
   setSession("", "");
-  window.location.replace("login.html");
+  window.location.replace(LOGIN_URL);
 }
 
 function showDashboard() {
@@ -476,7 +478,7 @@ function initDashboardEvents() {
     if (token) {
       await window.BilasSupabase.adminLogout(token);
     }
-    window.location.replace("login.html");
+    window.location.replace(LOGIN_URL);
   });
 
   // Modal Close Controls

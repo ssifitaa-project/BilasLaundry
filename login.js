@@ -1,12 +1,14 @@
 const SESSION_TOKEN_KEY = "bilas_admin_token";
 const SESSION_USER_KEY = "bilas_admin_user";
+const IN_SUBFOLDER = /\/(admin|login)\/(index\.html)?$/i.test(window.location.pathname);
+const ADMIN_URL = IN_SUBFOLDER ? "../admin/" : "admin.html";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const existingToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
   if (existingToken && window.BilasSupabase) {
     const check = await window.BilasSupabase.adminListPricing(existingToken);
     if (check.ok) {
-      window.location.replace("admin.html");
+      window.location.replace(ADMIN_URL);
       return;
     }
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
@@ -53,6 +55,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     sessionStorage.setItem(SESSION_TOKEN_KEY, res.data.token);
     sessionStorage.setItem(SESSION_USER_KEY, res.data.username);
-    window.location.href = "admin.html";
+    window.location.href = ADMIN_URL;
   });
 });

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mengarahkan — Bilas Laundry</title>
+  <script>
+    (function () {
+      var base = "/BilasLaundry/";
+      var path = window.location.pathname.toLowerCase();
+      var routes = {
+        "layanan": "#layanan",
+        "harga": "#harga",
+        "kalkulator": "#kalkulator",
+        "lacak": "#lacak",
+        "lokasi": "#lokasi",
+        "kontak": "#kontak"
+      };
+      var seg = path.replace(base.toLowerCase(), "").replace(/^\/+|\/+$/g, "").split("/")[0];
+      if (routes[seg]) {
+        window.location.replace(base + routes[seg]);
+      } else if (seg === "admin") {
+        window.location.replace(base + "admin/");
+      } else if (seg === "login") {
+        window.location.replace(base + "login/");
+      } else {
+        window.location.replace(base);
+      }
+    })();
+  </script>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding: 3rem 1rem; color: #0b2c66;">
+  <p>Mengarahkan ke halaman utama <strong>Bilas Laundry</strong>...</p>
+  <p><a href="/BilasLaundry/" style="color: #0284c7; font-weight: 700;">Buka Bilas Laundry</a></p>
+</body>
+</html>
