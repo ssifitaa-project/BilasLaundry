@@ -1,7 +1,9 @@
 const SESSION_TOKEN_KEY = "bilas_admin_token";
 const SESSION_USER_KEY = "bilas_admin_user";
-const IN_SUBFOLDER = /\/(admin|login)\/(index\.html)?$/i.test(window.location.pathname);
-const ADMIN_URL = IN_SUBFOLDER ? "../admin/" : "admin.html";
+const PATH_NAME = window.location.pathname;
+const IN_SUBFOLDER = /\/(admin|login)\/(index\.html)?$/i.test(PATH_NAME);
+const IS_CLEAN_PATH = !/\.html$/i.test(PATH_NAME) && window.location.protocol !== "file:";
+const ADMIN_URL = IN_SUBFOLDER ? "../admin/" : (IS_CLEAN_PATH ? "admin" : "admin.html");
 
 document.addEventListener("DOMContentLoaded", async () => {
   const existingToken = sessionStorage.getItem(SESSION_TOKEN_KEY);

@@ -1,7 +1,9 @@
 const SESSION_TOKEN_KEY = "bilas_admin_token";
 const SESSION_USER_KEY = "bilas_admin_user";
-const IN_SUBFOLDER = /\/(admin|login)\/(index\.html)?$/i.test(window.location.pathname);
-const LOGIN_URL = IN_SUBFOLDER ? "../login/" : "login.html";
+const PATH_NAME = window.location.pathname;
+const IN_SUBFOLDER = /\/(admin|login)\/(index\.html)?$/i.test(PATH_NAME);
+const IS_CLEAN_PATH = !/\.html$/i.test(PATH_NAME) && window.location.protocol !== "file:";
+const LOGIN_URL = IN_SUBFOLDER ? "../login/" : (IS_CLEAN_PATH ? "login" : "login.html");
 
 const ORDER_STATUSES = [
   "Menunggu Konfirmasi",
