@@ -3,18 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalkulator Harga — Bilas Laundry</title>
-  <meta name="description" content="Hitung estimasi total harga laundry kiloan dan satuan Bilas Laundry secara instan." />
+  <title>Kalkulator Harga — Bilas Laundry | Hitung Estimasi Biaya</title>
+  <meta name="description" content="Kalkulator interaktif untuk menghitung total harga laundry kiloan, layanan extra, dan laundry satuan di Bilas Laundry." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Kalkulator Harga — Bilas Laundry" />
-  <meta property="og:description" content="Hitung estimasi total harga laundry kiloan dan satuan Bilas Laundry secara instan." />
+  <meta property="og:description" content="Hitung total harga laundry yang harus dibayar secara instan dan simpan pesanan Anda." />
   <meta property="og:image" content="https://ssifitaa-project.github.io/BilasLaundry/assets/logo-bilas-laundry.png" />
-  <meta http-equiv="refresh" content="0; url=../#kalkulator" />
   <link rel="icon" type="image/png" href="../assets/logo-bilas-laundry.png" />
-  <script>window.location.replace("../#kalkulator");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 3rem 1rem; color: #0b2c66;">
-  <p>Mengarahkan ke <strong>Kalkulator Harga — Bilas Laundry</strong>...</p>
-  <p><a href="../#kalkulator" style="color: #0284c7; font-weight: 700;">Klik di sini jika belum berpindah otomatis</a></p>
+<body>
+  <!-- Header & Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="../" class="brand" aria-label="Bilas Laundry Home">
+        <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Bilas Laundry</span>
+          <span class="brand-sub">Pengadegan · Jakarta Selatan</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
+        <a href="../" class="nav-link">Home</a>
+        <a href="../layanan/" class="nav-link">Layanan</a>
+        <a href="../harga/" class="nav-link">Harga</a>
+        <a href="../kalkulator/" class="nav-link active">Kalkulator</a>
+        <a href="../lokasi/" class="nav-link">Lokasi</a>
+        <a href="../kontak/" class="nav-link">Kontak</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="../harga/" class="btn btn-outline btn-sm hide-sm">Daftar Harga</a>
+        <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20ingin%20tanya%20estimasi%20laundry." target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">
+          <span class="icon-wa" aria-hidden="true">💬</span>
+          <span>WhatsApp</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-calc page-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Kalkulator Laundry</span>
+          <h1 class="section-title">Hitung Estimasi Total Harga</h1>
+          <p class="section-subtitle">
+            Simulasikan total biaya laundry kiloan, layanan extra, dan satuan secara instan. Rincian bisa disimpan &amp; dikirim ke WhatsApp kami.
+          </p>
+        </div>
+
+        <div class="calc-grid">
+          <!-- Left: Form Controls -->
+          <div class="calc-builder">
+            <!-- Step 1: Pilih Wilayah -->
+            <div class="calc-card">
+              <div class="calc-step-head">
+                <span class="step-num">1</span>
+                <div>
+                  <h3>Pilih Wilayah Layanan</h3>
+                  <p>Tarif otomatis menyesuaikan daftar harga wilayah Anda.</p>
+                </div>
+              </div>
+              <div class="calc-zone-pills">
+                <label class="radio-pill">
+                  <input type="radio" name="calcZone" value="local" checked />
+                  <span>
+                    <strong>Pengadegan &amp; Cikoko</strong>
+                    <small>Tarif khusus wilayah sekitar</small>
+                  </span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="calcZone" value="outside" />
+                  <span>
+                    <strong>Luar Pengadegan - Cikoko</strong>
+                    <small>Tarif reguler luar wilayah</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Step 2: Laundry Kiloan / Layanan Extra -->
+            <div class="calc-card">
+              <div class="calc-step-head">
+                <span class="step-num">2</span>
+                <div>
+                  <h3>Laundry Kiloan &amp; Layanan Extra</h3>
+                  <p>Pilih paket kiloan dan masukkan perkiraan berat pakaian (kg).</p>
+                </div>
+              </div>
+
+              <div class="calc-kiloan-controls">
+                <div class="form-group">
+                  <label for="calcKiloanSelect">Pilih Paket Kiloan / Extra</label>
+                  <select id="calcKiloanSelect" class="form-control"></select>
+                </div>
+
+                <div class="form-group weight-group">
+                  <label for="calcWeightInput">Berat Pakaian (Kg)</label>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" id="weightMinus" aria-label="Kurangi berat">−</button>
+                    <input type="number" id="calcWeightInput" min="0" max="500" step="0.5" value="0" aria-label="Berat pakaian dalam kilogram" />
+                    <button type="button" class="step-btn" id="weightPlus" aria-label="Tambah berat">+</button>
+                  </div>
+                  <div class="quick-weights">
+                    <button type="button" class="chip-btn" data-weight="0">0 kg</button>
+                    <button type="button" class="chip-btn" data-weight="3">3 kg</button>
+                    <button type="button" class="chip-btn" data-weight="5">5 kg</button>
+                    <button type="button" class="chip-btn" data-weight="10">10 kg</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Laundry Satuan -->
+            <div class="calc-card">
+              <div class="calc-step-head satuan-calc-head">
+                <div class="step-title-wrap">
+                  <span class="step-num">3</span>
+                  <div>
+                    <h3>Tambah Laundry Satuan (Opsional)</h3>
+                    <p>Pilih jumlah item satuan yang ingin dicuci.</p>
+                  </div>
+                </div>
+                <input type="search" id="calcSatuanSearch" class="input-search" placeholder="Filter item..." aria-label="Filter item satuan di kalkulator" />
+              </div>
+
+              <div id="calcSatuanList" class="calc-satuan-list"></div>
+            </div>
+          </div>
+
+          <!-- Right: Sticky Summary Receipt -->
+          <aside class="calc-summary-wrap" aria-label="Ringkasan Perhitungan Harga">
+            <div class="summary-card">
+              <div class="summary-header">
+                <div>
+                  <span class="summary-tag">Ringkasan Biaya</span>
+                  <h3>Estimasi Tagihan</h3>
+                </div>
+                <button type="button" class="btn-reset" id="resetCalcBtn" title="Reset semua pilihan">Reset</button>
+              </div>
+
+              <div class="summary-zone-badge" id="summaryZoneBadge">
+                📍 Wilayah: Pengadegan &amp; Cikoko
+              </div>
+
+              <div id="summaryItems" class="summary-items">
+                <div class="summary-empty">
+                  Masukkan berat kiloan atau pilih item satuan untuk menghitung total biaya.
+                </div>
+              </div>
+
+              <div class="summary-totals">
+                <div class="total-row">
+                  <span>Subtotal Kiloan / Extra</span>
+                  <strong id="subtotalKiloan">Rp 0</strong>
+                </div>
+                <div class="total-row">
+                  <span>Subtotal Satuan (<span id="totalSatuanQty">0</span> item)</span>
+                  <strong id="subtotalSatuan">Rp 0</strong>
+                </div>
+                <div class="total-divider"></div>
+                <div class="grand-total-row">
+                  <span>Total yang Harus Dibayar</span>
+                  <strong id="grandTotal">Rp 0</strong>
+                </div>
+              </div>
+
+              <div class="summary-customer">
+                <label for="customerName">Nama Anda (wajib untuk simpan order)</label>
+                <input type="text" id="customerName" class="form-control" placeholder="Contoh: Budi" />
+
+                <label for="customerWhatsapp" class="mt-sm">No. WhatsApp Anda (opsional)</label>
+                <input type="tel" id="customerWhatsapp" class="form-control" placeholder="Contoh: 081234567890" />
+
+                <label for="customerNotes" class="mt-sm">Catatan / Alamat Jemput (opsional)</label>
+                <input type="text" id="customerNotes" class="form-control" placeholder="Mis. Antar jemput Jl. Pengadegan" />
+              </div>
+
+              <div class="summary-actions">
+                <button type="button" id="saveOrderBtn" class="btn btn-primary btn-block">
+                  💾 Simpan Pesanan &amp; Dapatkan Kode
+                </button>
+                <a id="waOrderBtn" href="https://wa.me/6285882623565" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-block">
+                  💬 Kirim Pesanan via WhatsApp
+                </a>
+                <button type="button" id="copySummaryBtn" class="btn btn-outline btn-block">
+                  📋 Salin Rincian Harga
+                </button>
+              </div>
+
+              <div id="orderSavedBox" class="order-saved-box" hidden>
+                <div class="order-saved-title">✅ Pesanan Tersimpan!</div>
+                <p>Kode pesanan Anda: <strong id="savedOrderCode">-</strong></p>
+                <button type="button" id="copyOrderCodeBtn" class="btn btn-ghost btn-sm">Salin Kode Pesanan</button>
+              </div>
+
+              <p class="summary-disclaimer">
+                *Total akhir dikonfirmasi setelah penimbangan &amp; pengecekan fisik pakaian di outlet Bilas Laundry.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Lacak Status Pesanan (Supabase) -->
+        <div id="lacak" class="tracker-card">
+          <div class="tracker-info">
+            <span class="section-eyebrow">Cek Status Cucian</span>
+            <h3>Lacak Pesanan Anda</h3>
+            <p>Masukkan kode pesanan yang Anda dapatkan saat menyimpan order (contoh: <code>BLS-20261202-1234</code>).</p>
+          </div>
+          <div class="tracker-form-wrap">
+            <form id="orderTrackerForm" class="tracker-form">
+              <input type="text" id="orderCodeInput" class="form-control" placeholder="Masukkan kode pesanan (BLS-...)" required />
+              <button type="submit" id="trackOrderBtn" class="btn btn-primary">🔍 Cek Status</button>
+            </form>
+            <div id="orderTrackResult" class="tracker-result" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Sitemap -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-badge">
+          <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" />
+        </div>
+        <p class="footer-tagline">“Bersih, Rapih, Wangi. Bilas Laundry Solusinya!”</p>
+        <p class="footer-addr">
+          Jl. Pengadegan Timur Raya No. 8, RT.10/RW.2, Kel. Pengadegan, Kec. Pancoran, Kota Jakarta Selatan, 12270
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Sitemap</h4>
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../layanan/">Layanan</a></li>
+          <li><a href="../harga/">Daftar Harga</a></li>
+          <li><a href="../kalkulator/">Kalkulator Harga</a></li>
+          <li><a href="../lokasi/">Lokasi</a></li>
+          <li><a href="../kontak/">Kontak</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Layanan</h4>
+        <ul>
+          <li><a href="../layanan/">Laundry Kiloan</a></li>
+          <li><a href="../layanan/">Laundry Satuan</a></li>
+          <li><a href="../layanan/">Express 6 Jam</a></li>
+          <li><a href="../harga/">Harga Kiloan &amp; Extra</a></li>
+          <li><a href="../harga/">Harga Satuan</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Kontak Cepat</h4>
+        <ul>
+          <li><a href="https://wa.me/6285882623565" target="_blank" rel="noopener noreferrer">WhatsApp: 085882623565</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Jl.+Pengadegan+Timur+Raya+No.8,+RT.10%2FRW.2,+Pengadegan,+Pancoran,+Jakarta+Selatan+12270" target="_blank" rel="noopener noreferrer">Buka Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© <span id="yearNow">2026</span> Bilas Laundry · Pengadegan, Pancoran, Jakarta Selatan.</span>
+        <span>Bersih, Rapih, Wangi.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20ingin%20pesan%20laundry." target="_blank" rel="noopener noreferrer" class="floating-wa" aria-label="Chat WhatsApp Bilas Laundry">
+    <span class="floating-wa-icon">💬</span>
+    <span class="floating-wa-text">Chat WA</span>
+  </a>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../app.js"></script>
 </body>
 </html>

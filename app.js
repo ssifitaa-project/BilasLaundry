@@ -116,11 +116,13 @@ const showToast = (message) => {
 
 // Render Pricing Section
 function renderPricingSection() {
-  const data = PRICING_DATA[state.priceZone];
   const kiloanList = document.getElementById("priceKiloanList");
   const extraList = document.getElementById("priceExtraList");
   const extraNote = document.getElementById("extraNote");
   const satuanGrid = document.getElementById("priceSatuanGrid");
+  if (!kiloanList || !extraList || !extraNote || !satuanGrid) return;
+
+  const data = PRICING_DATA[state.priceZone];
 
   kiloanList.innerHTML = data.kiloan
     .map(
@@ -182,6 +184,7 @@ function getAllKiloanOptions(zone) {
 
 function renderCalculatorOptions() {
   const select = document.getElementById("calcKiloanSelect");
+  if (!select) return;
   const options = getAllKiloanOptions(state.calcZone);
   const data = PRICING_DATA[state.calcZone];
 
@@ -217,6 +220,7 @@ function renderCalculatorOptions() {
 
 function renderCalculatorSatuanList() {
   const container = document.getElementById("calcSatuanList");
+  if (!container) return;
   const items = PRICING_DATA[state.calcZone].satuan;
   const query = state.calcSatuanSearch.trim().toLowerCase();
   const filtered = items.filter((item) => item.name.toLowerCase().includes(query));
@@ -321,9 +325,11 @@ function buildOrderMessage(calc) {
 }
 
 function renderSummary() {
+  const summaryZoneBadge = document.getElementById("summaryZoneBadge");
+  if (!summaryZoneBadge) return;
   const calc = computeCalculation();
 
-  document.getElementById("summaryZoneBadge").textContent = `📍 Wilayah: ${calc.zoneLabel}`;
+  summaryZoneBadge.textContent = `📍 Wilayah: ${calc.zoneLabel}`;
   document.getElementById("subtotalKiloan").textContent = formatRupiah(calc.subtotalKiloan);
   document.getElementById("subtotalSatuan").textContent = formatRupiah(calc.subtotalSatuan);
   document.getElementById("totalSatuanQty").textContent = String(calc.totalSatuanQty);
@@ -374,6 +380,8 @@ function renderSummary() {
 function initNavigation() {
   const navToggle = document.getElementById("navToggle");
   const mainNav = document.getElementById("mainNav");
+  if (!navToggle || !mainNav) return;
+
   const navLinks = mainNav.querySelectorAll(".nav-link");
 
   navToggle.addEventListener("click", () => {
@@ -388,26 +396,31 @@ function initNavigation() {
     });
   });
 
-  // Scroll spy for active nav link
+  // Scroll spy hanya untuk mode single-page jika ada banyak section[id]
   const sections = Array.from(document.querySelectorAll("main section[id]"));
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute("id");
-          navLinks.forEach((l) => {
-            l.classList.toggle("active", l.getAttribute("href") === `#${id}`);
-          });
-        }
-      });
-    },
-    { rootMargin: "-35% 0px -55% 0px" }
-  );
-  sections.forEach((sec) => observer.observe(sec));
+  if (sections.length > 1) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute("id");
+            navLinks.forEach((l) => {
+              l.classList.toggle("active", l.getAttribute("href") === `#${id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+  }
 }
 
 function initPricingEvents() {
+  const searchInput = document.getElementById("priceSearchInput");
   const zoneButtons = document.querySelectorAll(".zone-btn");
+  if (!searchInput || zoneButtons.length === 0) return;
+
   zoneButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       zoneButtons.forEach((b) => {
@@ -421,13 +434,33 @@ function initPricingEvents() {
     });
   });
 
-  document.getElementById("priceSearchInput").addEventListener("input", (e) => {
+  searchInput.addEventListener("input", (e) => {
     state.priceSearch = e.target.value;
     renderPricingSection();
   });
 }
 
 function initCalculatorEvents() {
+  const kiloanSelect = document.getElementById("calcKiloanSelect");
+  const weightInput = document.getElementById("calcWeightInput");
+  if (!kiloanSelect || !weightInput) return;
+
+  // Terapkan preset dari query ?preset=kiloan|express|satuan
+  const urlPreset = new URLSearchParams(window.location.search).get("preset");
+  if (urlPreset === "express") {
+    const options = getAllKiloanOptions(state.calcZone);
+    const expressOpt =
+      options.find((o) => o.name.toLowerCase().includes("6 jam")) || options[options.length - 1];
+    state.calcKiloanId = expressOpt.id;
+    state.calcWeight = 3;
+    weightInput.value = 3;
+  } else if (urlPreset === "kiloan") {
+    const options = getAllKiloanOptions(state.calcZone);
+    state.calcKiloanId = options[0].id;
+    state.calcWeight = 3;
+    weightInput.value = 3;
+  }
+
   document.querySelectorAll('input[name="calcZone"]').forEach((radio) => {
     radio.addEventListener("change", (e) => {
       state.calcZone = e.target.value;
@@ -438,12 +471,11 @@ function initCalculatorEvents() {
     });
   });
 
-  document.getElementById("calcKiloanSelect").addEventListener("change", (e) => {
+  kiloanSelect.addEventListener("change", (e) => {
     state.calcKiloanId = e.target.value;
     renderSummary();
   });
 
-  const weightInput = document.getElementById("calcWeightInput");
   const updateWeight = (val) => {
     const clean = Math.max(0, Math.min(500, Math.round(val * 10) / 10));
     state.calcWeight = clean;
@@ -689,42 +721,62 @@ function initCalculatorEvents() {
   });
 }
 
-function initUtilities() {
-  document.getElementById("yearNow").textContent = String(new Date().getFullYear());
-
-  document.getElementById("copyAddressBtn").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(`Bilas Laundry - ${OUTLET_ADDRESS}`);
-      showToast("Alamat lengkap berhasil disalin!");
-    } catch {
-      showToast("Alamat: " + OUTLET_ADDRESS);
+function fixFileProtocolLinks() {
+  if (window.location.protocol !== "file:") return;
+  document.querySelectorAll("a[href]").forEach((a) => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("http") || href.startsWith("tel:") || href.startsWith("#")) return;
+    const [pathPart, hashPart] = href.split("#");
+    if (pathPart === "./" || pathPart === "../" || pathPart.endsWith("/")) {
+      a.setAttribute("href", pathPart + "index.html" + (hashPart ? "#" + hashPart : ""));
     }
   });
+}
+
+function initUtilities() {
+  const yearEl = document.getElementById("yearNow");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  fixFileProtocolLinks();
+
+  const copyAddrBtn = document.getElementById("copyAddressBtn");
+  if (copyAddrBtn) {
+    copyAddrBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(`Bilas Laundry - ${OUTLET_ADDRESS}`);
+        showToast("Alamat lengkap berhasil disalin!");
+      } catch {
+        showToast("Alamat: " + OUTLET_ADDRESS);
+      }
+    });
+  }
 
   // Poster modal
   const modal = document.getElementById("posterModal");
   const openBtn = document.getElementById("openPosterBtn");
   const closeBtn = document.getElementById("closePosterBtn");
 
-  const closeModal = () => {
-    modal.hidden = true;
-    modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-  };
+  if (modal && openBtn && closeBtn) {
+    const closeModal = () => {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    };
 
-  openBtn.addEventListener("click", () => {
-    modal.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  });
+    openBtn.addEventListener("click", () => {
+      modal.hidden = false;
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    });
 
-  closeBtn.addEventListener("click", closeModal);
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.hidden) closeModal();
-  });
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+  }
 }
 
 async function syncPricingFromSupabase() {

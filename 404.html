@@ -10,20 +10,18 @@
       var lower = path.toLowerCase();
       var base = (lower === "/bilaslaundry" || lower.indexOf("/bilaslaundry/") === 0) ? "/BilasLaundry/" : "/";
       var routes = {
-        "layanan": "#layanan",
-        "harga": "#harga",
-        "kalkulator": "#kalkulator",
-        "lacak": "#lacak",
-        "lokasi": "#lokasi",
-        "kontak": "#kontak"
+        "layanan": "layanan/",
+        "harga": "harga/",
+        "kalkulator": "kalkulator/",
+        "lacak": "kalkulator/#lacak",
+        "lokasi": "lokasi/",
+        "kontak": "kontak/",
+        "admin": "admin/",
+        "login": "login/"
       };
       var seg = lower.replace(/^\/bilaslaundry\/?/, "").replace(/^\/+|\/+$/g, "").split("/")[0];
       if (routes[seg]) {
         window.location.replace(base + routes[seg]);
-      } else if (seg === "admin") {
-        window.location.replace(base + "admin/");
-      } else if (seg === "login") {
-        window.location.replace(base + "login/");
       } else {
         window.location.replace(base);
       }

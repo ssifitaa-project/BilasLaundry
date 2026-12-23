@@ -3,18 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Layanan — Bilas Laundry</title>
-  <meta name="description" content="Layanan Laundry Kiloan, Laundry Satuan, dan Express 6 Jam Bilas Laundry Pengadegan, Jakarta Selatan." />
+  <title>Layanan — Bilas Laundry | Kiloan, Satuan &amp; Express 6 Jam</title>
+  <meta name="description" content="Pilihan layanan Bilas Laundry: Laundry Kiloan, Laundry Satuan, dan Express 6 Jam di Pengadegan, Pancoran, Jakarta Selatan." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Layanan — Bilas Laundry" />
-  <meta property="og:description" content="Layanan Laundry Kiloan, Laundry Satuan, dan Express 6 Jam Bilas Laundry Pengadegan, Jakarta Selatan." />
+  <meta property="og:description" content="Laundry Kiloan, Laundry Satuan, dan Express 6 Jam. Bersih, Rapih, Wangi!" />
   <meta property="og:image" content="https://ssifitaa-project.github.io/BilasLaundry/assets/logo-bilas-laundry.png" />
-  <meta http-equiv="refresh" content="0; url=../#layanan" />
   <link rel="icon" type="image/png" href="../assets/logo-bilas-laundry.png" />
-  <script>window.location.replace("../#layanan");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 3rem 1rem; color: #0b2c66;">
-  <p>Mengarahkan ke <strong>Layanan — Bilas Laundry</strong>...</p>
-  <p><a href="../#layanan" style="color: #0284c7; font-weight: 700;">Klik di sini jika belum berpindah otomatis</a></p>
+<body>
+  <!-- Header & Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="../" class="brand" aria-label="Bilas Laundry Home">
+        <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Bilas Laundry</span>
+          <span class="brand-sub">Pengadegan · Jakarta Selatan</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
+        <a href="../" class="nav-link">Home</a>
+        <a href="../layanan/" class="nav-link active">Layanan</a>
+        <a href="../harga/" class="nav-link">Harga</a>
+        <a href="../kalkulator/" class="nav-link">Kalkulator</a>
+        <a href="../lokasi/" class="nav-link">Lokasi</a>
+        <a href="../kontak/" class="nav-link">Kontak</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="../kalkulator/" class="btn btn-outline btn-sm hide-sm">Hitung Harga</a>
+        <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20ingin%20tanya%20layanan%20laundry." target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">
+          <span class="icon-wa" aria-hidden="true">💬</span>
+          <span>WhatsApp</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-alt page-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Layanan Kami</span>
+          <h1 class="section-title">Pilihan Layanan Sesuai Kebutuhan Anda</h1>
+          <p class="section-subtitle">
+            Dari pakaian harian hingga item spesial berbahan khusus, kami tangani dengan standar kebersihan dan kerapian terbaik.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <!-- Service 1: Laundry Kiloan -->
+          <article class="service-card">
+            <div class="service-icon-box blue">🧺</div>
+            <div class="service-badge">Paling Populer</div>
+            <h3>Laundry Kiloan</h3>
+            <p>
+              Cocok untuk pakaian harian keluarga maupun anak kos. Tersedia pilihan paket lengkap <strong>Cuci + Kering + Setrika</strong>, <strong>Cuci + Kering</strong> saja, atau jasa <strong>Setrika</strong> saja.
+            </p>
+            <ul class="service-features">
+              <li>Estimasi Reguler <strong>3 Hari</strong></li>
+              <li>Pencucian terpisah agar tidak tertukar</li>
+              <li>Wangi segar &amp; lipatan rapi siap masuk lemari</li>
+              <li>Mulai <strong>Rp 4.000/kg</strong> (Pengadegan &amp; Cikoko)</li>
+            </ul>
+            <div class="service-card-footer">
+              <a href="../kalkulator/?preset=kiloan" class="btn btn-outline btn-sm">Hitung Kiloan</a>
+              <a href="../harga/" class="text-link">Cek Tarif →</a>
+            </div>
+          </article>
+
+          <!-- Service 2: Laundry Satuan -->
+          <article class="service-card">
+            <div class="service-icon-box navy">👔</div>
+            <div class="service-badge navy">Perawatan Khusus</div>
+            <h3>Laundry Satuan</h3>
+            <p>
+              Penanganan khusus per item untuk pakaian formal, bahan sensitif, dan perlengkapan rumah berukuran besar agar bentuk dan warnanya tetap terjaga.
+            </p>
+            <ul class="service-features">
+              <li>Bedcover (Kecil, Sedang, Besar) &amp; Sprei/Selimut</li>
+              <li>Jas, Blazer, Jaket Kulit, Kebaya, Gaun, Batik</li>
+              <li>Handuk, Kemeja, Celana, &amp; Kaos</li>
+              <li><strong>Mukena 1 Set GRATIS</strong> (Pengadegan &amp; Cikoko)</li>
+            </ul>
+            <div class="service-card-footer">
+              <a href="../kalkulator/?preset=satuan" class="btn btn-outline btn-sm">Hitung Satuan</a>
+              <a href="../harga/" class="text-link">Lihat Daftar Item →</a>
+            </div>
+          </article>
+
+          <!-- Service 3: Express 6 Jam -->
+          <article class="service-card featured-service">
+            <div class="service-icon-box gold">⚡</div>
+            <div class="service-badge gold">Layanan Extra Cepat</div>
+            <h3>Express 6 Jam</h3>
+            <p>
+              Pakaian harus segera dipakai untuk kerja, acara penting, atau perjalanan mendadak? Pilih <strong>Layanan Extra 1 Hari</strong> atau <strong>Express 6 Jam Kilat</strong>!
+            </p>
+            <ul class="service-features">
+              <li><strong>Express 6 Jam</strong> — Selesai di hari yang sama</li>
+              <li><strong>1 Hari Selesai</strong> — Siap keesokan harinya</li>
+              <li>Prioritas proses cuci, pengeringan &amp; setrika</li>
+              <li>Kualitas tetap bersih, rapih, dan wangi</li>
+            </ul>
+            <div class="service-card-footer">
+              <a href="../kalkulator/?preset=express" class="btn btn-primary btn-sm">Hitung Express 6 Jam</a>
+              <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20mau%20booking%20layanan%20Express%206%20Jam." target="_blank" rel="noopener noreferrer" class="text-link">Booking via WA →</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="subpage-cta-row">
+          <a href="../harga/" class="btn btn-outline btn-lg">🏷️ Lihat Daftar Harga Lengkap</a>
+          <a href="../kalkulator/" class="btn btn-primary btn-lg">🧮 Hitung Total Biaya Laundry</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Sitemap -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-badge">
+          <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" />
+        </div>
+        <p class="footer-tagline">“Bersih, Rapih, Wangi. Bilas Laundry Solusinya!”</p>
+        <p class="footer-addr">
+          Jl. Pengadegan Timur Raya No. 8, RT.10/RW.2, Kel. Pengadegan, Kec. Pancoran, Kota Jakarta Selatan, 12270
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Sitemap</h4>
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../layanan/">Layanan</a></li>
+          <li><a href="../harga/">Daftar Harga</a></li>
+          <li><a href="../kalkulator/">Kalkulator Harga</a></li>
+          <li><a href="../lokasi/">Lokasi</a></li>
+          <li><a href="../kontak/">Kontak</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Layanan</h4>
+        <ul>
+          <li><a href="../layanan/">Laundry Kiloan</a></li>
+          <li><a href="../layanan/">Laundry Satuan</a></li>
+          <li><a href="../layanan/">Express 6 Jam</a></li>
+          <li><a href="../harga/">Harga Kiloan &amp; Extra</a></li>
+          <li><a href="../harga/">Harga Satuan</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Kontak Cepat</h4>
+        <ul>
+          <li><a href="https://wa.me/6285882623565" target="_blank" rel="noopener noreferrer">WhatsApp: 085882623565</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Jl.+Pengadegan+Timur+Raya+No.8,+RT.10%2FRW.2,+Pengadegan,+Pancoran,+Jakarta+Selatan+12270" target="_blank" rel="noopener noreferrer">Buka Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© <span id="yearNow">2026</span> Bilas Laundry · Pengadegan, Pancoran, Jakarta Selatan.</span>
+        <span>Bersih, Rapih, Wangi.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20ingin%20pesan%20laundry." target="_blank" rel="noopener noreferrer" class="floating-wa" aria-label="Chat WhatsApp Bilas Laundry">
+    <span class="floating-wa-icon">💬</span>
+    <span class="floating-wa-text">Chat WA</span>
+  </a>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../app.js"></script>
 </body>
 </html>

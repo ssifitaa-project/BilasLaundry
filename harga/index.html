@@ -3,18 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daftar Harga — Bilas Laundry</title>
-  <meta name="description" content="Daftar harga resmi laundry kiloan, layanan extra, dan cuci satuan Bilas Laundry." />
+  <title>Daftar Harga — Bilas Laundry | Kiloan, Extra &amp; Satuan</title>
+  <meta name="description" content="Daftar harga resmi Bilas Laundry untuk wilayah Pengadegan &amp; Cikoko serta luar wilayah: Harga Kiloan, Layanan Extra, dan Harga Satuan." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Daftar Harga — Bilas Laundry" />
-  <meta property="og:description" content="Daftar harga resmi laundry kiloan, layanan extra, dan cuci satuan Bilas Laundry." />
+  <meta property="og:description" content="Cek tarif resmi laundry kiloan, layanan extra express 6 jam, dan cuci satuan Bilas Laundry." />
   <meta property="og:image" content="https://ssifitaa-project.github.io/BilasLaundry/assets/logo-bilas-laundry.png" />
-  <meta http-equiv="refresh" content="0; url=../#harga" />
   <link rel="icon" type="image/png" href="../assets/logo-bilas-laundry.png" />
-  <script>window.location.replace("../#harga");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 3rem 1rem; color: #0b2c66;">
-  <p>Mengarahkan ke <strong>Daftar Harga — Bilas Laundry</strong>...</p>
-  <p><a href="../#harga" style="color: #0284c7; font-weight: 700;">Klik di sini jika belum berpindah otomatis</a></p>
+<body>
+  <!-- Header & Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="../" class="brand" aria-label="Bilas Laundry Home">
+        <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Bilas Laundry</span>
+          <span class="brand-sub">Pengadegan · Jakarta Selatan</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
+        <a href="../" class="nav-link">Home</a>
+        <a href="../layanan/" class="nav-link">Layanan</a>
+        <a href="../harga/" class="nav-link active">Harga</a>
+        <a href="../kalkulator/" class="nav-link">Kalkulator</a>
+        <a href="../lokasi/" class="nav-link">Lokasi</a>
+        <a href="../kontak/" class="nav-link">Kontak</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="../kalkulator/" class="btn btn-outline btn-sm hide-sm">Hitung Harga</a>
+        <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20ingin%20tanya%20daftar%20harga%20laundry." target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">
+          <span class="icon-wa" aria-hidden="true">💬</span>
+          <span>WhatsApp</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section page-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Daftar Harga Resmi</span>
+          <h1 class="section-title">Tarif Transparan Sesuai Wilayah</h1>
+          <p class="section-subtitle">
+            Pilih wilayah Anda untuk melihat daftar harga kiloan, layanan extra, dan harga cuci satuan resmi dari Bilas Laundry.
+          </p>
+        </div>
+
+        <!-- Zone Toggle + Poster Modal Buttons -->
+        <div class="pricing-controls">
+          <div class="zone-switcher" role="tablist" aria-label="Pilih Wilayah Tarif">
+            <button type="button" class="zone-btn active" data-zone="local" role="tab" aria-selected="true">
+              <span class="zone-title">Khusus Wilayah Pengadegan &amp; Cikoko</span>
+              <span class="zone-sub">Tarif Spesial Warga Sekitar</span>
+            </button>
+            <button type="button" class="zone-btn" data-zone="outside" role="tab" aria-selected="false">
+              <span class="zone-title">Luar Wilayah Pengadegan - Cikoko</span>
+              <span class="zone-sub">Tarif Reguler, Express &amp; Kilat</span>
+            </button>
+          </div>
+          <div class="poster-actions">
+            <span class="sync-badge" id="pricingSourceBadge" title="Status sinkronisasi tarif">Tarif Resmi Lokal</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="openPosterBtn">
+              🖼️ Lihat Poster Pricelist Asli
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Subsections of Harga: Harga Kiloan, Layanan Extra, Harga Satuan -->
+        <div class="pricing-layout">
+          <div class="pricing-top-grid">
+            <!-- Harga Kiloan -->
+            <div class="price-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-tag">Kategori 1</span>
+                  <h3>Harga Kiloan</h3>
+                </div>
+                <span class="panel-unit">Per Kg</span>
+              </div>
+              <div id="priceKiloanList" class="price-list"></div>
+            </div>
+
+            <!-- Layanan Extra -->
+            <div class="price-panel extra-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-tag gold">Kategori 2</span>
+                  <h3>Layanan Extra</h3>
+                </div>
+                <span class="panel-unit">Cepat &amp; Kilat</span>
+              </div>
+              <div id="priceExtraList" class="price-list"></div>
+              <p class="panel-note" id="extraNote"></p>
+            </div>
+          </div>
+
+          <!-- Harga Satuan -->
+          <div class="price-panel satuan-panel">
+            <div class="panel-head satuan-head">
+              <div>
+                <span class="panel-tag navy">Kategori 3</span>
+                <h3>Harga Cuci Satuan</h3>
+              </div>
+              <div class="satuan-search-wrap">
+                <input type="search" id="priceSearchInput" class="input-search" placeholder="Cari item satuan (mis. Bedcover, Jas, Kebaya)..." aria-label="Cari item harga satuan" />
+              </div>
+            </div>
+            <div id="priceSatuanGrid" class="satuan-grid"></div>
+          </div>
+        </div>
+
+        <div class="subpage-cta-row">
+          <a href="../kalkulator/" class="btn btn-primary btn-lg">🧮 Hitung Estimasi Total di Kalkulator</a>
+          <a href="../kontak/" class="btn btn-wa btn-lg">💬 Tanya Admin via WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Sitemap -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-badge">
+          <img src="../assets/logo-bilas-laundry.png" alt="Logo Bilas Laundry" />
+        </div>
+        <p class="footer-tagline">“Bersih, Rapih, Wangi. Bilas Laundry Solusinya!”</p>
+        <p class="footer-addr">
+          Jl. Pengadegan Timur Raya No. 8, RT.10/RW.2, Kel. Pengadegan, Kec. Pancoran, Kota Jakarta Selatan, 12270
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Sitemap</h4>
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../layanan/">Layanan</a></li>
+          <li><a href="../harga/">Daftar Harga</a></li>
+          <li><a href="../kalkulator/">Kalkulator Harga</a></li>
+          <li><a href="../lokasi/">Lokasi</a></li>
+          <li><a href="../kontak/">Kontak</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Layanan</h4>
+        <ul>
+          <li><a href="../layanan/">Laundry Kiloan</a></li>
+          <li><a href="../layanan/">Laundry Satuan</a></li>
+          <li><a href="../layanan/">Express 6 Jam</a></li>
+          <li><a href="../harga/">Harga Kiloan &amp; Extra</a></li>
+          <li><a href="../harga/">Harga Satuan</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Kontak Cepat</h4>
+        <ul>
+          <li><a href="https://wa.me/6285882623565" target="_blank" rel="noopener noreferrer">WhatsApp: 085882623565</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Jl.+Pengadegan+Timur+Raya+No.8,+RT.10%2FRW.2,+Pengadegan,+Pancoran,+Jakarta+Selatan+12270" target="_blank" rel="noopener noreferrer">Buka Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© <span id="yearNow">2026</span> Bilas Laundry · Pengadegan, Pancoran, Jakarta Selatan.</span>
+        <span>Bersih, Rapih, Wangi.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/6285882623565?text=Halo%20Bilas%20Laundry%2C%20saya%20ingin%20pesan%20laundry." target="_blank" rel="noopener noreferrer" class="floating-wa" aria-label="Chat WhatsApp Bilas Laundry">
+    <span class="floating-wa-icon">💬</span>
+    <span class="floating-wa-text">Chat WA</span>
+  </a>
+
+  <!-- Modal: Official Pricelist Poster Preview -->
+  <div class="modal-backdrop" id="posterModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="posterModalTitle">Poster Pricelist Resmi Bilas Laundry</h3>
+        <button type="button" class="modal-close" id="closePosterBtn" aria-label="Tutup modal">✕</button>
+      </div>
+      <div class="modal-body poster-gallery">
+        <figure class="poster-item">
+          <figcaption>Khusus Wilayah Pengadegan &amp; Cikoko</figcaption>
+          <img src="../assets/pricelist-pengadegan-cikoko.jpg" alt="Pricelist Bilas Laundry Khusus Wilayah Pengadegan dan Cikoko" loading="lazy" />
+        </figure>
+        <figure class="poster-item">
+          <figcaption>Di Luar Wilayah Pengadegan - Cikoko</figcaption>
+          <img src="../assets/pricelist-luar-wilayah.jpg" alt="Pricelist Bilas Laundry Di Luar Wilayah Pengadegan dan Cikoko" loading="lazy" />
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../app.js"></script>
 </body>
 </html>
